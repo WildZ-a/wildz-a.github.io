@@ -19,8 +19,6 @@ let body = [];
 let bodyLength = 0;
 const startBodyLength = 3;
 
-let empty = [] // List of type UNIT_BLANK spaces
-
 class Unit {
   constructor(x, y, type){
     this.x = x;
@@ -38,9 +36,28 @@ class Unit {
 }
 
 function apple(){
-  let x = Math.floor(empty.length * random());
-  empty[x].setType(UNIT_APPLE);
-  empty.splice(x, 1);
+  let empty = grid.flat().filter((el) => el.getType() == UNIT_BLANK);
+  empty[Math.floor(Math.random() * empty.length)].setType(UNIT_APPLE);
+}
+
+function startGame(){
+  posX = gridSquares/2;
+  posY = gridSquares/2;
+  inp = 0;
+    
+  lose = false;
+  start = false;
+
+  body = []
+  bodyLength = startBodyLength;
+
+  for (let i=0; i<gridSquares; i++){
+    for (let j=0; j<gridSquares; j++){
+      grid[i][j].setType(UNIT_BLANK);
+    }
+  } 
+
+    apple();
 }
 
 function setup() {
@@ -52,7 +69,6 @@ function setup() {
     grid[i] = new Array(gridSquares);
     for (let j=0; j<gridSquares; j++){
       grid[i][j] = new Unit(i, j, UNIT_BLANK);
-      empty[i * gridSquares + j] = grid[i][j];
     }
   }
 
@@ -66,24 +82,7 @@ function keyPressed(){
     inp = 2; // When left is pressed it actually works with this code
   start = true;
   if ((keyIsDown(ESCAPE) || keyIsDown(ENTER)) && start){
-    posX = gridSquares/2;
-    posY = gridSquares/2;
-    inp = 0;
-    
-    lose = false;
-    start = false;
-
-    body = []
-    bodyLength = startBodyLength;
-
-    for (let i=0; i<gridSquares; i++){
-      for (let j=0; j<gridSquares; j++){
-        grid[i][j].setType(UNIT_BLANK);
-        empty[i * gridSquares + j] = grid[i][j];
-      }
-    } 
-
-    apple();
+    startGame();
     return;
   }
 }
@@ -105,8 +104,6 @@ function draw() {
       }
     }
   } 
-
-  console.log(empty.length - body.length);
 
   // Direction changes
   if ((keyIsDown(RIGHT_ARROW) || keyIsDown('d')) && inp != 2)
@@ -159,8 +156,6 @@ function draw() {
       if (grid[posX][posY].getType() == UNIT_BLANK){
         grid[posX][posY].setType(UNIT_SNAKE);
         body.push(grid[posX][posY]);
-
-        empty.splice(grid[posX][posY], 1);
       }
       else if(grid[posX][posY].getType() == UNIT_SNAKE){ // collision
         console.log("死啦");
@@ -176,7 +171,6 @@ function draw() {
       // Shave the excess
       if (body.length > bodyLength){
         body[0].setType(UNIT_BLANK);  
-        empty.push(body[0]);
         body.shift();
       }
     }
