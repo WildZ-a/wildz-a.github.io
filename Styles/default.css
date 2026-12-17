@@ -31,8 +31,19 @@ a {
     font-family: monospace;
 }
 
+img {
+    float: right;
+    width: 200px;
+}
+
 body {
     background-color: #ffffaa;
+}
+
+.source {
+    text-align: center;
+    font-size: 0.8em;
+    color: #222222;
 }
 
 .make {
